@@ -43,6 +43,8 @@
   dd { margin: 0; }
   .reports { list-style: none; padding: 0; margin: 0 0 12px; border-top: 1px solid var(--line); }
   .reports li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .reports a { color: var(--accent); text-decoration: none; }
+  .reports a:hover { text-decoration: underline; }
   .reports .when { color: var(--muted); white-space: nowrap; }
   .note { color: var(--muted); font-size: 15px; }
   footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
@@ -90,7 +92,7 @@
   <section>
     <h2>Reports</h2>
     <ul class="reports">
-      <li><span>Project Specification</span><span class="when">Due 20 November 2026</span></li>
+      <li><a href="reports/project-specification.pdf">Project Specification</a><span class="when">Submitted 23 November 2026</span></li>
       <li><span>Analysis and Requirements Report</span><span class="when">Due 11 December 2026</span></li>
     </ul>
     <p class="note">Reports will be published here as they are submitted.</p>

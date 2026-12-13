@@ -120,9 +120,9 @@
     }
 
     // one cluster per claim
-    const cTop = below(2) + (mobile ? 16 : 28), pad = 16;
+    const cTop = below(2) + (mobile ? 14 : 28), pad = mobile ? 8 : 16;
     if (stack) {
-      const labelH = mobile ? 38 : 50, bottom = hudTop - 12;
+      const labelH = mobile ? 35 : 50, bottom = hudTop - 10;
       const rowMax = [0, 2, 4].map(k => Math.max(sizes[k], sizes[k + 1]));
       const fixed = 3 * (12 + pad + labelH);
       S = clamp((bottom - cTop - fixed - 16) / (2 * sum(rowMax)), 2, Math.min(mobile ? 6 : 9, W * .43 / (2 * sizes[0] + 2)));
@@ -162,9 +162,8 @@
       const top = below(3) + (mobile ? 30 : 40), bottom = hudTop - (mobile ? 30 : 16);
       RSTEP = clamp((bottom - top) / 5, 30, mobile ? 80 : 86);
       RY0 = top + Math.max(0, (bottom - top - 5 * RSTEP) / 2) + RSTEP * .5;
-      tight = !mobile && RSTEP < 50;        // short screens: claim name and counts share one line
+      tight = !mobile && RSTEP < 50;        // short screens: smaller claim names
       claimsBox.classList.toggle('tight', tight);
-      if (tight) RX0 = Math.max(RX0, gut + 350);
     }
 
     // one claim and its evidence: the strip sits between the label above and the clock box below
@@ -203,6 +202,9 @@
     order = [0, 1, 2, 3, 4].sort((a, b) => score[b] - score[a] || total[b] - total[a] || a - b);
   };
 
+  // In the evidence scene nothing reads the clock until the rewind to 08:00 is over.
+  const focusClock = () => u < 504 ? 480 : Math.min(clock, lerp(480, 840, clamp((u - 504) / 94)));
+
   const clockTarget = () => {
     if (u < 50) {                           // the title screen replays the day by itself
       const p = time % 18;
@@ -211,7 +213,7 @@
     if (u < 180) return T0 + (T1 - T0) * clamp((u - 64) / 102);
     if (u < 292) return T1;
     if (u < 462) return u < 338 ? lerp(T1, 510, ss(u, 292, 338)) : lerp(510, 840, clamp((u - 338) / 112));
-    return u < 504 ? lerp(840, 480, ss(u, 462, 504)) : lerp(480, 840, clamp((u - 504) / 94));
+    return u < 504 ? lerp(840, 480, ss(u, 462, 484)) : lerp(480, 840, clamp((u - 504) / 94));
   };
 
   /* ---------- drawing ---------- */
@@ -330,7 +332,7 @@
 
     // one claim and its evidence
     if (m3 > .01) {
-      const axis = FY + FJ + 22, xc = x0f(clock);
+      const fc = focusClock(), axis = FY + FJ + 22, xc = x0f(fc);
       ctx.lineWidth = 1;
       ctx.strokeStyle = rule(m3);
       ctx.beginPath(); ctx.moveTo(FX0, axis); ctx.lineTo(FX1, axis); ctx.stroke();
@@ -343,7 +345,7 @@
         ctx.fillText(`${String(h).padStart(2, '0')}:00`, x, axis + 20);
       }
       CHECKS.forEach(t => {
-        const x = x0f(t), done = clock >= t - .5;
+        const x = x0f(t), done = fc >= t - .5;
         ctx.strokeStyle = ink((done ? .9 : .25) * m3);
         ctx.beginPath(); ctx.moveTo(x, FY - FJ - 12); ctx.lineTo(x, FY - FJ - 30); ctx.stroke();
         ctx.fillStyle = ink((done ? .9 : .3) * m3);
@@ -351,7 +353,7 @@
         ctx.fillText(mobile ? hhmm(t) : `investigated ${hhmm(t)}`, x, FY - FJ - 42);
       });
       EVIDENCE.forEach(([t, name], n) => {
-        const x = x0f(t), pop = clamp((clock - t) / 6), size = 6 + easeOut(pop) * 2;
+        const x = x0f(t), pop = clamp((fc - t) / 6), size = 6 + easeOut(pop) * 2;
         ctx.save(); ctx.translate(x, axis); ctx.rotate(Math.PI / 4);
         ctx.fillStyle = pop > 0 ? ink(m3) : 'rgba(11,12,14,1)';
         ctx.strokeStyle = ink((pop > 0 ? 1 : .3) * m3);
@@ -364,7 +366,7 @@
         }
       });
       if (mobile) {
-        const n = EVIDENCE.filter(([t]) => clock >= t).length;
+        const n = EVIDENCE.filter(([t]) => fc >= t).length;
         if (n) { ctx.textAlign = 'left'; ctx.fillStyle = ink(.9 * m3); ctx.fillText(`${n} dated source${n > 1 ? 's' : ''} published`, FX0, axis + 44); }
       }
       ctx.strokeStyle = hot(.95 * m3);
@@ -466,21 +468,22 @@
       }
       const mode = rowMode ? (order[0] === k ? 'row first' : 'row') : '';
       if (mode !== l.mode) { l.mode = mode; l.el.className = 'cl ' + mode; }
-      const text = rowMode ? `${recent[k]} now · ${previous[k]} before` : `${COUNT[k]} posts`;
+      const text = `${COUNT[k]} posts`;
       if (text !== l.text) l.meta.textContent = l.text = text;
       if (rowMode) {
         const place = String(order.indexOf(k) + 1);
         if (l.rank.textContent !== place) l.rank.textContent = place;
-        l.el.style.transform = `translate(${gut}px, ${RY0 + rowPos[k] * RSTEP - (mobile ? RSTEP * .5 + 14 : tight ? 11 : 24)}px)`;
-      } else l.el.style.transform = `translate(${c.x}px, ${c.y + c.foot + 16}px) translateX(-50%)`;
+        l.el.style.transform = mobile ? `translate(${gut}px, ${RY0 + rowPos[k] * RSTEP - RSTEP * .5 - 14}px)` : `translate(${gut}px, ${RY0 + rowPos[k] * RSTEP}px) translateY(-50%)`;
+      } else l.el.style.transform = `translate(${c.x}px, ${c.y + c.foot + (mobile ? 8 : 16)}px) translateX(-50%)`;
       l.el.style.opacity = rowMode ? rowA : clusterA;
     });
 
-    verdict.classList.toggle('on', u > 478);
-    const state = clock < 509.5 ? 'none' : clock < 839.5 ? 'nee' : 'refuted';
+    verdict.classList.toggle('on', u > 486);
+    const fc = focusClock();
+    const state = fc < 509.5 ? 'none' : fc < 839.5 ? 'nee' : 'refuted';
     if (state !== shownVerdict) verdict.dataset.state = shownVerdict = state;
-    const sources = EVIDENCE.filter(([t]) => clock >= t).length;
-    const lastCheck = [...CHECKS].reverse().find(t => clock >= t - .5);
+    const sources = EVIDENCE.filter(([t]) => fc >= t).length;
+    const lastCheck = [...CHECKS].reverse().find(t => fc >= t - .5);
     const when = !lastCheck ? '' : `Investigated at ${hhmm(lastCheck)} · ` + (sources ? `${sources} dated source${sources > 1 ? 's' : ''} published` : 'no source published yet');
     if (when !== shownWhen) verdictWhen.textContent = shownWhen = when;
   };
@@ -496,7 +499,7 @@
     if (r.top < vh && r.bottom > 0) film.style.setProperty('--s', lerp(.84, 1, easeOut(clamp((vh - r.top) / (vh * .8)))).toFixed(4));
     r = pipe.getBoundingClientRect();
     if (r.top < vh && r.bottom > 0) {
-      const p = window.innerWidth <= 760 ? clamp((vh * .8 - r.top) / r.height) : clamp((vh * .86 - r.top) / (vh * .5));
+      const p = window.innerWidth <= 760 ? clamp((vh * .92 - r.top) / (r.height * .9)) : clamp((vh * .98 - r.top) / (vh * .42));
       pipe.style.setProperty('--p', p.toFixed(4));
       stops.forEach((li, i) => li.classList.toggle('lit', p >= i / (stops.length - 1) - .001));
     }

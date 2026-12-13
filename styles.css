@@ -1,6 +1,6 @@
 /* TRACED project site.
    One dark world: bone type, one hot accent for posts that are spreading right now.
-   Display type is Instrument Serif, everything small is JetBrains Mono.
+   Display type is Instrument Serif, sentences are DM Sans, labels are JetBrains Mono.
    The first section is a pinned stage; motion.js moves 267 dots through it as the page scrolls.
    Every hidden or pinned state is scoped to html.motion, which the inline script in <head>
    adds only when motion is allowed, so the page reads top to bottom without it. */
@@ -16,6 +16,7 @@
   --accent: #ff5b2e;
   --gutter: clamp(20px, 4.5vw, 64px);
   --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --sans: 'DM Sans', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
   --mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
   --ease: cubic-bezier(.23, 1, .32, 1);
 }
@@ -35,6 +36,7 @@ ul, ol { list-style: none; }
 
 /* small uppercase mono, used for every label */
 .label { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.label.kicker { font-size: 14px; color: var(--ink); }
 
 /* ---------- header ---------- */
 .top { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px var(--gutter); background: linear-gradient(var(--bg), transparent); transition: translate .28s var(--ease); }
@@ -58,8 +60,7 @@ ul, ol { list-style: none; }
 
 .scene { padding: 96px var(--gutter) 40px; }
 .scene h2, .after h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(46px, min(6.6vw, 11.5vh), 108px); line-height: .98; letter-spacing: -.022em; text-wrap: balance; }
-.scene h2 em, .after h2 em { font-style: italic; color: var(--muted); }
-.scene .say, .after .say { margin-top: 22px; max-width: 34ch; font-family: var(--serif); font-size: clamp(19px, 1.7vw, 25px); line-height: 1.3; color: var(--muted); text-wrap: pretty; }
+.scene .say, .after .say { margin-top: 22px; max-width: 44ch; font-family: var(--sans); font-size: clamp(16px, 1.25vw, 19px); line-height: 1.5; color: var(--muted); text-wrap: pretty; }
 
 .scene-hero { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: clamp(28px, 6vh, 64px); }
 .full { font-size: clamp(11px, 1vw, 13px); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
@@ -113,27 +114,29 @@ h1 span { display: inline-block; }
 .cl-name { display: block; text-wrap: balance; font-family: var(--serif); font-size: clamp(17px, 1.55vw, 24px); line-height: 1.12; color: var(--ink); }
 .cl-meta { display: block; margin-top: 5px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-variant-numeric: tabular-nums; }
 .cl-rank { display: none; }
-.cl.row { text-align: left; display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: baseline; max-width: 24vw; }
-.cl.row .cl-rank { display: block; grid-row: span 2; font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
-.cl.row .cl-name { color: var(--muted); transition: color .3s; }
+.cl.row { text-align: left; display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: baseline; max-width: 26vw; }
+.cl.row .cl-rank { display: block; font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.cl.row .cl-name { font-size: clamp(19px, 1.75vw, 27px); white-space: nowrap; color: var(--muted); transition: color .3s; }
+.cl.row .cl-meta { display: none; }
 .cl.row.first .cl-name { color: var(--ink); }
 .cl.row.first .cl-rank { color: var(--accent); }
-.claims.tight .cl.row { grid-template-columns: auto auto 1fr; max-width: 340px; }
-.claims.tight .cl.row .cl-rank { grid-row: auto; }
-.claims.tight .cl.row .cl-name { font-size: 16px; white-space: nowrap; }
-.claims.tight .cl.row .cl-meta { margin: 0; white-space: nowrap; }
+.claims.tight .cl.row .cl-name { font-size: 17px; }
 .cl.small { opacity: 0; }
 .cl.small .cl-name { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
 
 /* the verdict of the last scene */
 .motion .verdict { display: block; position: absolute; right: var(--gutter); top: clamp(92px, 15vh, 168px); z-index: 2; width: min(52vw, 780px); text-align: right; opacity: 0; transition: opacity .5s; pointer-events: none; }
 .motion .verdict.on { opacity: 1; }
-.verdict-claim { margin-left: auto; max-width: 30ch; font-family: var(--serif); font-style: italic; font-size: clamp(18px, 1.7vw, 25px); line-height: 1.2; color: var(--muted); text-wrap: balance; }
+.verdict-claim { display: inline-block; max-width: min(100%, 440px); padding: 12px 16px 14px; border: 1px solid var(--line); background: var(--bg-2); text-align: left; }
+.verdict-tag { display: block; margin-bottom: 6px; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.verdict-claim p { font-family: var(--sans); font-size: clamp(15px, 1.2vw, 18px); line-height: 1.4; color: var(--ink); text-wrap: pretty; }
 .verdict-claim s { text-decoration: none; background: linear-gradient(var(--accent), var(--accent)) 0 58% / 0% 1.5px no-repeat; transition: background-size .9s var(--ease); }
 .verdict[data-state='refuted'] .verdict-claim s { background-size: 100% 1.5px; }
 .verdict-words { position: relative; margin-top: 16px; height: clamp(50px, 6vw, 96px); overflow: hidden; }
 .verdict-words span { position: absolute; right: 0; top: 0; font-family: var(--serif); font-size: clamp(40px, 5.2vw, 84px); line-height: 1.08; letter-spacing: -.02em; white-space: nowrap; translate: 0 110%; transition: translate .9s var(--ease); }
-.verdict-words .v-none, .verdict-words .v-nee { font-style: italic; color: var(--muted); }
+.verdict-words .v-none { color: var(--muted); }
+.verdict-words .v-nee { color: #f2c14e; }
+.verdict-words .v-refuted { color: var(--accent); }
 .verdict[data-state='none'] .v-none, .verdict[data-state='nee'] .v-nee, .verdict[data-state='refuted'] .v-refuted { translate: 0 0; }
 .verdict[data-state='nee'] .v-none, .verdict[data-state='refuted'] .v-none, .verdict[data-state='refuted'] .v-nee { translate: 0 -110%; }
 .verdict-when { margin-top: 12px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); min-height: 1.6em; }
@@ -171,6 +174,7 @@ figure { margin: 0; }
 .motion .pipe li.lit div { opacity: 1; translate: 0 0; }
 .legend { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: clamp(28px, 5vh, 56px) var(--gutter) 0; }
 .legend li { display: flex; align-items: center; gap: 10px; }
+.legend li.wide { flex-basis: 100%; margin-top: 6px; }
 .legend i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--ink); }
 .legend .runs i { background: var(--ink); }
 .legend .standin i { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
@@ -215,7 +219,7 @@ footer { margin-top: clamp(96px, 16vh, 200px); padding: 0 var(--gutter) 28px; }
 .motion .lockup span { translate: 0 100%; transition: translate 1.2s var(--ease); transition-delay: calc(var(--i) * 50ms); }
 .lockup-mask { overflow: hidden; padding-top: .06em; }
 .motion .lockup.in span { translate: 0 0; }
-.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
+.foot { display: flex; flex-wrap: wrap; justify-content: center; text-align: center; gap: 8px 32px; margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
 
 /* ---------- phones ---------- */
 @media (max-width: 760px) {
@@ -227,16 +231,17 @@ footer { margin-top: clamp(96px, 16vh, 200px); padding: 0 var(--gutter) 28px; }
   .motion .hud { bottom: 16px; }
   .hud-clock { font-size: 26px; }
   .motion .scene-hero.on ~ .hud .hud-clock, .motion .scene-hero.on ~ .hud .hud-meta { opacity: 0; }
-  .scene .say, .after .say { margin-top: 14px; font-size: 18px; }
+  .scene .say, .after .say { margin-top: 12px; font-size: 15px; line-height: 1.45; }
+  .label.kicker { font-size: 12.5px; }
   .brief { font-size: 20px; margin-top: 18px; }
   .motion .verdict { left: var(--gutter); right: var(--gutter); top: var(--vt, 250px); width: auto; text-align: left; }
-  .verdict-claim { margin-left: 0; max-width: none; font-size: 16px; }
+  .verdict-claim { display: block; max-width: none; padding: 9px 12px 10px; }
+  .verdict-claim p { font-size: 14.5px; }
+  .verdict-tag { margin-bottom: 3px; }
   .verdict-words { margin-top: 10px; }
   .verdict-words span { right: auto; left: 0; }
-  .cl.row { max-width: 88vw; grid-template-columns: auto auto 1fr; }
-  .cl.row .cl-rank { grid-row: auto; }
-  .cl.row .cl-name { font-size: 16px; }
-  .cl.row .cl-meta { margin: 0; align-self: center; white-space: nowrap; }
+  .cl.row { max-width: 88vw; }
+  .cl.row .cl-name { font-size: 17px; }
   .film-cap { flex-direction: column; gap: 2px; }
   .pipe { padding: 0; margin-top: 44px; }
   .pipe-line { left: 7px; right: auto; top: 12px; bottom: 40px; width: 1px; height: auto; }
@@ -251,6 +256,5 @@ footer { margin-top: clamp(96px, 16vh, 200px); padding: 0 var(--gutter) 28px; }
   .links .label { grid-column: 1 / -1; grid-row: 2; }
 }
 @media (max-width: 380px) {
-  .cl.row .cl-name { font-size: 15px; }
-  .cl.row { column-gap: 10px; }
+  .cl.row .cl-name { font-size: 16px; }
 }
